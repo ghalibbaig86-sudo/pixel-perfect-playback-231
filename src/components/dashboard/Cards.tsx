@@ -14,7 +14,7 @@ const Title = ({ children, right }: { children: React.ReactNode; right?: React.R
 
 export function WelcomeBanner() {
   return (
-    <section className="relative overflow-hidden rounded-2xl bg-lavender p-5 sm:p-6">
+    <section className="animate-in-up relative overflow-hidden rounded-2xl bg-lavender p-5 sm:p-6">
       <div className="relative z-10 max-w-sm">
         <h2 className="text-lg font-semibold tracking-tight sm:text-xl">Work’s always better together</h2>
         <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
@@ -24,14 +24,14 @@ export function WelcomeBanner() {
           Add member
         </button>
       </div>
-      <img src={flower} alt="" width={1024} height={1024} className="pointer-events-none absolute -right-8 -top-10 h-56 w-56 opacity-90 sm:right-4 sm:h-64 sm:w-64" />
+      <img src={flower} alt="" width={1024} height={1024} className="animate-float pointer-events-none absolute -right-8 -top-10 h-56 w-56 opacity-90 sm:right-4 sm:h-64 sm:w-64" />
     </section>
   );
 }
 
 export function MembersCard() {
   return (
-    <section className="card-surface p-4">
+    <section className="card-surface card-hover-lift animate-in-up p-4" style={{ animationDelay: "60ms" }}>
       <Title right={<span className="text-[11px] text-muted-foreground">{members.length}</span>}>Members</Title>
       <div className="flex justify-between gap-2">
         {members.map((m) => (
@@ -48,7 +48,7 @@ export function MembersCard() {
 
 export function DataCard() {
   return (
-    <section className="card-surface p-4">
+    <section className="card-surface card-hover-lift animate-in-up p-4" style={{ animationDelay: "120ms" }}>
       <Title right={<span className="text-[10px] text-muted-foreground">Avg / day</span>}>Data</Title>
       <p className="text-2xl font-bold">7,8h</p>
       <p className="text-[10px] text-muted-foreground">Focus time this week</p>
@@ -65,10 +65,10 @@ export function DataCard() {
 export function ImpactCard() {
   const bars = [{ h: "h-14", c: "bg-lavender" }, { h: "h-24", c: "bg-primary" }, { h: "h-16", c: "bg-blush" }];
   return (
-    <section className="card-surface flex flex-col p-4">
+    <section className="card-surface card-hover-lift animate-in-up flex flex-col p-4" style={{ animationDelay: "180ms" }}>
       <Title>Impact</Title>
       <div className="flex flex-1 items-end justify-center gap-2.5">
-        {bars.map((b, i) => <div key={i} className={`${b.h} ${b.c} w-5 rounded-full`} />)}
+        {bars.map((b, i) => <div key={i} className={`${b.h} ${b.c} w-5 rounded-full transition-transform duration-300 hover:scale-y-110`} />)}
       </div>
       <p className="mt-2 text-center text-[10px] text-muted-foreground">+12% vs last week</p>
     </section>
@@ -79,7 +79,7 @@ export function StatisticsCard() {
   const [range, setRange] = useState<"Weekly" | "Monthly">("Weekly");
   const v = range === "Weekly" ? { a: 29, b: 32, p: 72, q: 45 } : { a: 118, b: 134, p: 81, q: 38 };
   return (
-    <section className="card-surface p-4">
+    <section className="card-surface card-hover-lift animate-in-up p-4" style={{ animationDelay: "120ms" }}>
       <Title right={
         <div className="flex rounded-lg bg-muted p-0.5 text-[11px]">
           {(["Weekly", "Monthly"] as const).map((r) => (
@@ -109,7 +109,7 @@ export function StatisticsCard() {
 export function BrainstormWidget() {
   const [text, setText] = useState("");
   return (
-    <section className="rounded-2xl bg-ink p-4 text-ink-foreground">
+    <section className="animate-in-up rounded-2xl bg-ink p-4 text-ink-foreground" style={{ animationDelay: "180ms" }}>
       <div className="mb-3 flex items-center gap-2 text-[12px] font-medium"><Sparkles className="h-3.5 w-3.5 text-lavender-strong" />Breakthrough Brainstorm</div>
       <form onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; toast("Idea saved to your board (demo)"); setText(""); }} className="flex items-center gap-2 rounded-xl bg-card p-1.5 pl-3">
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Drop an idea for the team…" className="min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground" />
@@ -121,7 +121,7 @@ export function BrainstormWidget() {
 
 export function FeatureCard() {
   return (
-    <section className="card-surface relative overflow-hidden p-5">
+    <section className="card-surface card-hover-lift animate-in-up relative overflow-hidden p-5" style={{ animationDelay: "240ms" }}>
       <div className="relative z-10 max-w-[60%]">
         <h3 className="text-base font-semibold">Unleash Your Potential</h3>
         <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">Summaries, smart search and drafts that help your workspace move faster.</p>
@@ -129,7 +129,7 @@ export function FeatureCard() {
           Explore <ArrowUpRight className="h-3 w-3" />
         </button>
       </div>
-      <img src={ornament} alt="" loading="lazy" width={1024} height={1024} className="pointer-events-none absolute -bottom-6 -right-4 h-40 w-40" />
+      <img src={ornament} alt="" loading="lazy" width={1024} height={1024} className="animate-float pointer-events-none absolute -bottom-6 -right-4 h-40 w-40" />
     </section>
   );
 }
@@ -138,11 +138,11 @@ export function LastVideosPanel() {
   const [all, setAll] = useState(false);
   const list = all ? [...videos, ...videos.map((v) => ({ ...v, title: v.title + " (part 2)" }))] : videos;
   return (
-    <section className="card-surface p-4">
+    <section className="card-surface card-hover-lift animate-in-up p-4" style={{ animationDelay: "150ms" }}>
       <Title right={<button onClick={() => setAll(!all)} className="text-[11px] font-medium text-violet hover:underline">{all ? "Show less" : "View all"}</button>}>Last videos</Title>
       <ul className="space-y-3">
         {list.map((v, i) => (
-          <li key={i} className="flex items-center gap-3">
+          <li key={i} className="animate-pop flex items-center gap-3" style={{ animationDelay: `${i * 50}ms` }}>
             <div className={`relative h-12 w-[72px] shrink-0 overflow-hidden rounded-lg ${thumbClass[v.tone]}`}>
               {v.image && <img src={v.image} alt="" loading="lazy" className="h-full w-full object-cover" />}
               <span className="absolute bottom-1 right-1 rounded bg-ink/80 px-1 text-[9px] text-ink-foreground">{v.duration}</span>
@@ -164,7 +164,7 @@ export function NotificationsPanel() {
   const [tab, setTab] = useState<Notice["tab"]>("Overview");
   const list = tab === "Overview" ? notices : notices.filter((n) => n.tab === tab);
   return (
-    <section className="card-surface p-4">
+    <section className="card-surface card-hover-lift animate-in-up p-4" style={{ animationDelay: "220ms" }}>
       <Title>Notifications</Title>
       <div className="mb-3 flex gap-1 border-b border-border text-[11px]">
         {tabs.map((t) => (
