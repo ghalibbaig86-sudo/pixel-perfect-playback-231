@@ -1,0 +1,31 @@
+import type { ReactNode } from "react";
+import { Search, Bell } from "lucide-react";
+import { toast } from "sonner";
+import { Sidebar } from "./Sidebar";
+
+export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="min-h-screen bg-background">
+      <Sidebar />
+      <div className="px-3 pb-20 pt-3 md:pb-3 md:pl-[88px] md:pr-4">
+        <header className="mb-3 flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-sm font-semibold">Coreply</span>
+            <span className="hidden text-xs text-muted-foreground sm:inline">/ Workspace</span>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <label className="hidden items-center gap-2 rounded-lg bg-card px-3 py-1.5 text-xs text-muted-foreground sm:flex">
+              <Search className="h-3.5 w-3.5" />
+              <input placeholder="Search" className="w-40 bg-transparent outline-none placeholder:text-muted-foreground" />
+            </label>
+            <button aria-label="Notifications" onClick={() => toast("You're all caught up")} className="grid h-8 w-8 place-items-center rounded-lg bg-card text-muted-foreground hover:text-foreground">
+              <Bell className="h-4 w-4" />
+            </button>
+            <div className="grid h-8 w-8 place-items-center rounded-full bg-lavender text-[11px] font-semibold text-violet">GB</div>
+          </div>
+        </header>
+        {children}
+      </div>
+    </div>
+  );
+}
