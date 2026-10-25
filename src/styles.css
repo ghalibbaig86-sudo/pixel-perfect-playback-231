@@ -173,3 +173,29 @@
 @utility thumb-mint { background-image: linear-gradient(135deg, oklch(0.96 0.03 160), var(--mint)); }
 @utility thumb-sky { background-image: linear-gradient(135deg, oklch(0.96 0.02 240), var(--sky)); }
 @utility thumb-neutral { background-image: linear-gradient(135deg, var(--muted), var(--border)); }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@utility animate-in-up { animation: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@utility animate-pop { animation: pop-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@utility animate-float { animation: float-soft 6s ease-in-out infinite; }
+@utility card-hover { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+@utility card-hover-lift {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  &:hover { transform: translateY(-3px); box-shadow: 0 8px 24px oklch(0.3 0.03 300 / 0.10); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
