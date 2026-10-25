@@ -37,7 +37,7 @@ export function SavedPage() {
         </div>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((it) => {
             const off = removed.includes(it.id);
@@ -75,7 +75,7 @@ export function SavedPage() {
                 <button onClick={() => toast(`${c.name} (demo)`)} className="flex w-full items-center gap-2.5 rounded-lg p-2 text-left hover:bg-muted">
                   <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${thumbClass[c.tone]}`}><Folder className="h-3.5 w-3.5 text-violet" /></span>
                   <span className="min-w-0 flex-1 truncate text-[12px] font-medium">{c.name}</span>
-                  <span className="text-[10px] text-muted-foreground">{c.count} items</span>
+                  <span className="text-[10px] text-muted-foreground">{c.count} {c.count === 1 ? "item" : "items"}</span>
                 </button>
               </li>
             ))}
