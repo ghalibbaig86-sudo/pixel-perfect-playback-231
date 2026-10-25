@@ -1,24 +1,45 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { AppShell } from "@/components/layout/AppShell";
+import {
+  WelcomeBanner, MembersCard, DataCard, ImpactCard, StatisticsCard, BrainstormWidget, FeatureCard, LastVideosPanel, NotificationsPanel,
+} from "@/components/dashboard/Cards";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Dashboard — Coreply" },
+      { name: "description", content: "Your Coreply workspace: members, statistics, videos and notifications at a glance." },
+      { property: "og:title", content: "Dashboard — Coreply" },
+      { property: "og:description", content: "Your Coreply workspace at a glance." },
+    ],
+  }),
+  component: Dashboard,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Dashboard() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <AppShell>
+      <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="space-y-3">
+          <WelcomeBanner />
+          <div className="grid gap-3 sm:grid-cols-[1.2fr_1fr_0.7fr]">
+            <MembersCard />
+            <DataCard />
+            <ImpactCard />
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            <StatisticsCard />
+            <div className="space-y-3">
+              <BrainstormWidget />
+              <FeatureCard />
+            </div>
+          </div>
+        </div>
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-1 xl:content-start">
+          <LastVideosPanel />
+          <NotificationsPanel />
+        </div>
+      </div>
+    </AppShell>
   );
 }
