@@ -1,0 +1,4 @@
+- [ ] Add reference-inspired collapsible sidebar with Calendar and Agent navigation.
+- [ ] Add dashboard calendar and a navigable calendar page.
+- [ ] Add Agent overview and one account-persisted AI conversation with sign-in.
+- [ ] Verify navigation, calendar, sidebar, and chat persistence.
