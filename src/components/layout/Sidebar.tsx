@@ -27,7 +27,7 @@ function NavIcon({ label, to, icon: Icon, active }: { label: string; to: string;
         active ? "bg-sidebar-primary text-sidebar-primary-foreground" : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
       }`}
     >
-      <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
+      <Icon className="h-[18px] w-[18px] transition-transform duration-200 group-hover:scale-110" strokeWidth={1.8} />
       <span className="pointer-events-none absolute left-12 z-50 hidden whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[11px] text-ink-foreground opacity-0 transition-opacity group-hover:opacity-100 md:block">
         {label}
       </span>

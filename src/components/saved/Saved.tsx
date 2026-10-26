@@ -39,11 +39,11 @@ export function SavedPage() {
 
       <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {items.map((it) => {
+          {items.map((it, idx) => {
             const off = removed.includes(it.id);
             const Icon = typeIcon[it.type];
             return (
-              <article key={it.id} className={`card-surface p-3 transition hover:-translate-y-0.5 ${off ? "opacity-50" : ""}`}>
+              <article key={it.id} style={{ animationDelay: `${idx * 50}ms` }} className={`card-surface card-hover-lift animate-in-up p-3 transition-opacity ${off ? "opacity-50" : ""}`}>
                 <div className={`relative aspect-[16/9] overflow-hidden rounded-lg ${thumbClass[it.tone]}`}>
                   {it.image ? <img src={it.image} alt="" loading="lazy" className="h-full w-full object-cover" /> : <Icon className="absolute inset-0 m-auto h-7 w-7 text-violet/60" />}
                   <span className="absolute left-2 top-2 rounded-full bg-card px-2 py-0.5 text-[10px] font-medium">{it.type}</span>
@@ -67,7 +67,7 @@ export function SavedPage() {
           })}
         </div>
 
-        <aside className="card-surface h-fit p-4">
+        <aside className="card-surface card-hover-lift animate-in-up h-fit p-4" style={{ animationDelay: "120ms" }}>
           <h3 className="mb-3 text-[13px] font-semibold">Collections</h3>
           <ul className="space-y-1">
             {collections.map((c) => (
