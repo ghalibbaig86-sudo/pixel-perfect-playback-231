@@ -1,15 +1,18 @@
-import type { ReactNode } from "react";
-import { Search, Bell } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Search, Bell, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Button } from '@/components/ui/button';
 import { toast } from "sonner";
 import { Sidebar } from "./Sidebar";
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const [expanded, setExpanded] = useState(false);
   return (
     <div className="min-h-screen bg-background">
-      <Sidebar />
-      <div className="px-3 pb-20 pt-3 md:pb-3 md:pl-[88px] md:pr-4">
+      <Sidebar expanded={expanded} />
+      <div className={`px-3 pb-20 pt-3 transition-[padding] duration-300 md:pb-3 md:pr-4 ${expanded ? 'md:pl-[248px]' : 'md:pl-[88px]'}`}>
         <header className="mb-3 flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
+            <Button variant="ghost" size="icon" className="hidden h-8 w-8 md:inline-flex" aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'} title={expanded ? 'Collapse sidebar' : 'Expand sidebar'} onClick={() => setExpanded(!expanded)}>{expanded ? <PanelLeftClose /> : <PanelLeftOpen />}</Button>
             <span className="truncate text-sm font-semibold">Coreply</span>
             <span className="hidden text-xs text-muted-foreground sm:inline">/ Workspace</span>
           </div>

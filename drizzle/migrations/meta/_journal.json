@@ -8,6 +8,20 @@
       "when": 1792994517442,
       "tag": "0000_agent_conversation",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794392757089,
+      "tag": "0001_user_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794392861034,
+      "tag": "0002_profile_photo_access",
+      "breakpoints": true
     }
   ]
 }

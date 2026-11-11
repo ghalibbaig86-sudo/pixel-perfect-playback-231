@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/layout/AppShell";
+import { CalendarWidget } from '@/components/calendar/WorkspaceCalendar';
 import {
   WelcomeBanner, MembersCard, DataCard, ImpactCard, StatisticsCard, BrainstormWidget, FeatureCard, LastVideosPanel, NotificationsPanel,
 } from "@/components/dashboard/Cards";
@@ -11,6 +12,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Your Coreply workspace: members, statistics, videos and notifications at a glance." },
       { property: "og:title", content: "Dashboard — Coreply" },
       { property: "og:description", content: "Your Coreply workspace at a glance." },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary_large_image' },
     ],
   }),
   component: Dashboard,
@@ -36,6 +39,7 @@ function Dashboard() {
           </div>
         </div>
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-1 xl:content-start">
+          <CalendarWidget />
           <LastVideosPanel />
           <NotificationsPanel />
         </div>

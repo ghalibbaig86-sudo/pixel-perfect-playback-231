@@ -1,0 +1,4 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { AppShell } from '@/components/layout/AppShell';
+import { WorkspaceCalendar } from '@/components/calendar/WorkspaceCalendar';
+export const Route = createFileRoute('/calendar')({ head: () => ({ meta: [{title:'Calendar — Coreply'}, {name:'description',content:'Browse your Coreply workspace calendar and daily schedule.'}, {property:'og:title',content:'Calendar — Coreply'}, {property:'og:description',content:'Your workspace calendar and schedule.'}, {property:'og:type',content:'website'}, {name:'twitter:card',content:'summary_large_image'}]}), component: () => <AppShell><WorkspaceCalendar /></AppShell> });

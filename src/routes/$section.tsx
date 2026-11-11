@@ -18,6 +18,8 @@ export const Route = createFileRoute("/$section")({
       { name: "description", content: `${loaderData?.name ?? "This"} section of the Coreply workspace.` },
       { property: "og:title", content: `${loaderData?.name ?? "Page"} — Coreply` },
       { property: "og:description", content: "Coreply workspace section." },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary_large_image' },
     ],
   }),
   component: Section,

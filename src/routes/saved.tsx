@@ -9,6 +9,8 @@ export const Route = createFileRoute("/saved")({
       { name: "description", content: "Videos, docs and links you bookmarked across the Coreply workspace." },
       { property: "og:title", content: "Saved for later — Coreply" },
       { property: "og:description", content: "Videos, docs and links you bookmarked." },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary_large_image' },
     ],
   }),
   component: () => (
