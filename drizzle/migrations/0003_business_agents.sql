@@ -1,0 +1,11 @@
+CREATE TABLE public.business_agents (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, name text NOT NULL, config jsonb NOT NULL DEFAULT '{}'::jsonb, published_config jsonb, paused boolean NOT NULL DEFAULT false, archived boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.business_agents TO authenticated;
+GRANT ALL ON public.business_agents TO service_role;
+ALTER TABLE public.business_agents ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Own agents" ON public.business_agents FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+CREATE TABLE public.agent_visitors (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), agent_id uuid NOT NULL REFERENCES public.business_agents(id) ON DELETE CASCADE, session_hash text NOT NULL, messages jsonb NOT NULL DEFAULT '[]'::jsonb, lead jsonb, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT ON public.agent_visitors TO authenticated;
+GRANT ALL ON public.agent_visitors TO service_role;
+ALTER TABLE public.agent_visitors ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Owner views customer conversations" ON public.agent_visitors FOR SELECT TO authenticated USING (EXISTS (SELECT 1 FROM public.business_agents a WHERE a.id = agent_id AND a.user_id = auth.uid()));
+CREATE INDEX agent_visitors_agent_idx ON public.agent_visitors(agent_id);

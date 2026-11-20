@@ -1,0 +1,2 @@
+import {createFileRoute} from '@tanstack/react-router';
+export const Route=createFileRoute('/api/public/agent-chat')({server:{handlers:{POST:async({request})=>{const {visitorChat}=await import('@/lib/visitor-chat.server');return visitorChat(request);}}}});

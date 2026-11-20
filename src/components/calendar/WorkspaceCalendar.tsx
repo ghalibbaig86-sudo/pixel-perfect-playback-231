@@ -16,8 +16,8 @@ export function CalendarWidget() {
 }
 
 export function WorkspaceCalendar() {
-  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [date, setDate] = useState(new Date());
   return <div className="animate-in-up"><div className="mb-6 flex items-center justify-between"><div><h1 className="text-2xl font-semibold">Calendar</h1><p className="mt-1 text-sm text-muted-foreground">{date ? format(date, 'EEEE, MMMM d, yyyy') : 'Select a date'}</p></div><Button variant="outline" onClick={() => setDate(new Date())}>Today</Button></div>
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]"><div className="rounded-lg bg-card p-3 sm:p-6"><Calendar mode="single" selected={date} onSelect={setDate} month={date} onMonthChange={setDate} weekStartsOn={1} className="pointer-events-auto w-full bg-card [--cell-size:3rem] sm:[--cell-size:4rem]" classNames={{ root: 'w-full', months: 'w-full', month: 'w-full', day: 'flex-1' }} /></div><aside><h2 className="border-b border-border pb-3 text-sm font-semibold">Schedule</h2><div className="py-10 text-center"><p className="text-sm">No events scheduled</p><p className="mt-1 text-xs text-muted-foreground">{date ? format(date, 'MMMM d') : 'Select a day'}</p></div></aside></div>
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]"><div className="rounded-lg bg-card p-3 sm:p-6"><Calendar mode="single" required selected={date} onSelect={setDate} month={date} onMonthChange={setDate} weekStartsOn={1} className="pointer-events-auto w-full bg-card [--cell-size:3rem] sm:[--cell-size:4rem]" classNames={{ root: 'w-full', months: 'w-full', month: 'w-full', day: 'flex-1' }} /></div><aside><h2 className="border-b border-border pb-3 text-sm font-semibold">Schedule</h2><div className="py-10 text-center"><p className="text-sm">No events scheduled</p><p className="mt-1 text-xs text-muted-foreground">{format(date, 'MMMM d')}</p></div></aside></div>
   </div>;
 }

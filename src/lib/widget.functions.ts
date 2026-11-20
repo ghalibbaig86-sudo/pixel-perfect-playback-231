@@ -1,0 +1,3 @@
+import {createServerFn} from '@tanstack/react-start';
+import {z} from 'zod';
+export const getWidget=createServerFn({method:'GET'}).inputValidator(z.string().uuid()).handler(async({data})=>{const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const result=await supabaseAdmin.from('business_agents').select('name,published_config,paused,archived').eq('id',data).single();if(result.error||!result.data.published_config||result.data.paused||result.data.archived)throw Error('This agent is offline.');const {knowledge,instructions,...safe}=JSON.parse(JSON.stringify(result.data.published_config));return {name:result.data.name,config:safe};});

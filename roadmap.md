@@ -2,3 +2,5 @@
 - [ ] Add dashboard calendar and a navigable calendar page.
 - [ ] Add Agent overview and one account-persisted AI conversation with sign-in.
 - [ ] Verify navigation, calendar, sidebar, and chat persistence.
+- [ ] Build business agent creation, customization, knowledge, visitor chat, and installation.
+- [ ] Add per-business Google setup; defer WhatsApp and voice until provider setup.

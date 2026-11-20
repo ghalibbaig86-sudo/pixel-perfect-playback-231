@@ -32,6 +32,74 @@ export type Database = {
         }
         Relationships: []
       }
+      agent_visitors: {
+        Row: {
+          agent_id: string
+          created_at: string
+          id: string
+          lead: Json | null
+          messages: Json
+          session_hash: string
+        }
+        Insert: {
+          agent_id: string
+          created_at?: string
+          id?: string
+          lead?: Json | null
+          messages?: Json
+          session_hash: string
+        }
+        Update: {
+          agent_id?: string
+          created_at?: string
+          id?: string
+          lead?: Json | null
+          messages?: Json
+          session_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_visitors_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "business_agents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_agents: {
+        Row: {
+          archived: boolean
+          config: Json
+          created_at: string
+          id: string
+          name: string
+          paused: boolean
+          published_config: Json | null
+          user_id: string
+        }
+        Insert: {
+          archived?: boolean
+          config?: Json
+          created_at?: string
+          id?: string
+          name: string
+          paused?: boolean
+          published_config?: Json | null
+          user_id: string
+        }
+        Update: {
+          archived?: boolean
+          config?: Json
+          created_at?: string
+          id?: string
+          name?: string
+          paused?: boolean
+          published_config?: Json | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null

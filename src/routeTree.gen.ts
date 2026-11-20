@@ -11,9 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SectionRouteImport } from './routes/$section'
+import { Route as AgentRouteImport } from './routes/agent'
 import { Route as CalendarRouteImport } from './routes/calendar'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SavedRouteImport } from './routes/saved'
+import { Route as AgentAgentIdRouteImport } from './routes/agent.$agentId'
 import { Route as ApiChatRouteImport } from './routes/api.chat'
+import { Route as WidgetAgentIdRouteImport } from './routes/widget.$agentId'
+import { Route as ApiPublicAgentChatRouteImport } from './routes/api.public.agent-chat'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -25,9 +30,19 @@ const SectionRoute = SectionRouteImport.update({
   path: '/$section',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AgentRoute = AgentRouteImport.update({
+  id: '/agent',
+  path: '/agent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CalendarRoute = CalendarRouteImport.update({
   id: '/calendar',
   path: '/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SavedRoute = SavedRouteImport.update({
@@ -35,48 +50,113 @@ const SavedRoute = SavedRouteImport.update({
   path: '/saved',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AgentAgentIdRoute = AgentAgentIdRouteImport.update({
+  id: '/$agentId',
+  path: '/$agentId',
+  getParentRoute: () => AgentRoute,
+} as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WidgetAgentIdRoute = WidgetAgentIdRouteImport.update({
+  id: '/widget/$agentId',
+  path: '/widget/$agentId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAgentChatRoute = ApiPublicAgentChatRouteImport.update({
+  id: '/api/public/agent-chat',
+  path: '/api/public/agent-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$section': typeof SectionRoute
+  '/agent': typeof AgentRouteWithChildren
   '/calendar': typeof CalendarRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
+  '/agent/$agentId': typeof AgentAgentIdRoute
   '/api/chat': typeof ApiChatRoute
+  '/widget/$agentId': typeof WidgetAgentIdRoute
+  '/api/public/agent-chat': typeof ApiPublicAgentChatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$section': typeof SectionRoute
+  '/agent': typeof AgentRouteWithChildren
   '/calendar': typeof CalendarRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
+  '/agent/$agentId': typeof AgentAgentIdRoute
   '/api/chat': typeof ApiChatRoute
+  '/widget/$agentId': typeof WidgetAgentIdRoute
+  '/api/public/agent-chat': typeof ApiPublicAgentChatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$section': typeof SectionRoute
+  '/agent': typeof AgentRouteWithChildren
   '/calendar': typeof CalendarRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
+  '/agent/$agentId': typeof AgentAgentIdRoute
   '/api/chat': typeof ApiChatRoute
+  '/widget/$agentId': typeof WidgetAgentIdRoute
+  '/api/public/agent-chat': typeof ApiPublicAgentChatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$section' | '/calendar' | '/saved' | '/api/chat'
+  fullPaths:
+    | '/'
+    | '/$section'
+    | '/agent'
+    | '/calendar'
+    | '/reset-password'
+    | '/saved'
+    | '/agent/$agentId'
+    | '/api/chat'
+    | '/widget/$agentId'
+    | '/api/public/agent-chat'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$section' | '/calendar' | '/saved' | '/api/chat'
-  id: '__root__' | '/' | '/$section' | '/calendar' | '/saved' | '/api/chat'
+  to:
+    | '/'
+    | '/$section'
+    | '/agent'
+    | '/calendar'
+    | '/reset-password'
+    | '/saved'
+    | '/agent/$agentId'
+    | '/api/chat'
+    | '/widget/$agentId'
+    | '/api/public/agent-chat'
+  id:
+    | '__root__'
+    | '/'
+    | '/$section'
+    | '/agent'
+    | '/calendar'
+    | '/reset-password'
+    | '/saved'
+    | '/agent/$agentId'
+    | '/api/chat'
+    | '/widget/$agentId'
+    | '/api/public/agent-chat'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SectionRoute: typeof SectionRoute
+  AgentRoute: typeof AgentRouteWithChildren
   CalendarRoute: typeof CalendarRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SavedRoute: typeof SavedRoute
   ApiChatRoute: typeof ApiChatRoute
+  WidgetAgentIdRoute: typeof WidgetAgentIdRoute
+  ApiPublicAgentChatRoute: typeof ApiPublicAgentChatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -95,11 +175,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SectionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/agent': {
+      id: '/agent'
+      path: '/agent'
+      fullPath: '/agent'
+      preLoaderRoute: typeof AgentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/calendar': {
       id: '/calendar'
       path: '/calendar'
       fullPath: '/calendar'
       preLoaderRoute: typeof CalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/saved': {
@@ -109,6 +203,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SavedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/agent/$agentId': {
+      id: '/agent/$agentId'
+      path: '/$agentId'
+      fullPath: '/agent/$agentId'
+      preLoaderRoute: typeof AgentAgentIdRouteImport
+      parentRoute: typeof AgentRoute
+    }
     '/api/chat': {
       id: '/api/chat'
       path: '/api/chat'
@@ -116,15 +217,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/widget/$agentId': {
+      id: '/widget/$agentId'
+      path: '/widget/$agentId'
+      fullPath: '/widget/$agentId'
+      preLoaderRoute: typeof WidgetAgentIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/agent-chat': {
+      id: '/api/public/agent-chat'
+      path: '/api/public/agent-chat'
+      fullPath: '/api/public/agent-chat'
+      preLoaderRoute: typeof ApiPublicAgentChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
+
+interface AgentRouteChildren {
+  AgentAgentIdRoute: typeof AgentAgentIdRoute
+}
+
+const AgentRouteChildren: AgentRouteChildren = {
+  AgentAgentIdRoute: AgentAgentIdRoute,
+}
+
+const AgentRouteWithChildren = AgentRoute._addFileChildren(AgentRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SectionRoute: SectionRoute,
+  AgentRoute: AgentRouteWithChildren,
   CalendarRoute: CalendarRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SavedRoute: SavedRoute,
   ApiChatRoute: ApiChatRoute,
+  WidgetAgentIdRoute: WidgetAgentIdRoute,
+  ApiPublicAgentChatRoute: ApiPublicAgentChatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

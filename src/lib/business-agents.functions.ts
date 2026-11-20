@@ -1,0 +1,11 @@
+import { createServerFn } from '@tanstack/react-start';
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { z } from 'zod';
+import { agentConfigSchema } from './agent-config';
+export const listAgents=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{const {data,error}=await context.supabase.from('business_agents').select('*').eq('user_id',context.userId).order('created_at',{ascending:false});if(error)throw Error(error.message);return data;});
+export const saveAgent=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({id:z.string().uuid().optional(),name:z.string().min(1),config:agentConfigSchema,publish:z.boolean().optional(),paused:z.boolean().optional(),archived:z.boolean().optional()})).handler(async({data,context})=>{
+ const row={name:data.name,config:data.config,...(data.publish?{published_config:data.config}:{}),...(data.paused!==undefined?{paused:data.paused}:{}),...(data.archived!==undefined?{archived:data.archived}:{})};
+ const result=data.id?await context.supabase.from('business_agents').update(row).eq('id',data.id).eq('user_id',context.userId).select().single():await context.supabase.from('business_agents').insert({...row,user_id:context.userId}).select().single();if(result.error)throw Error(result.error.message);return result.data;
+});
+export const deleteAgent=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.string().uuid()).handler(async({data,context})=>{const {error}=await context.supabase.from('business_agents').delete().eq('id',data).eq('user_id',context.userId);if(error)throw Error(error.message);});
+export const agentActivity=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.string().uuid()).handler(async({data,context})=>{const result=await context.supabase.from('agent_visitors').select('id,messages,lead,created_at').eq('agent_id',data).order('created_at',{ascending:false});if(result.error)throw Error(result.error.message);return result.data;});

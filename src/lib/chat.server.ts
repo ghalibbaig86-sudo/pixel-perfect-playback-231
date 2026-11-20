@@ -34,7 +34,7 @@ export async function handleChat(request: Request) {
       if(reasoningStarted) writer.write({type:'reasoning-end',id:'thinking'});
       writer.write({type:'text-end',id:'answer'}); writer.write({type:'finish'});
     }});
-    return createUIMessageStreamResponse({stream,headers:upstream.runId ? {'X-Lovable-AIG-Run-ID':upstream.runId}:undefined});
+    return createUIMessageStreamResponse({stream,...(upstream.runId ? {headers:{'X-Lovable-AIG-Run-ID':upstream.runId}}:{})});
   } catch(error) {
     console.error('Agent request failed',error instanceof GatewayError ? error.toJSON() : error);
     return Response.json({error:error instanceof Error ? error.message : 'Chat failed.'},{status:error instanceof GatewayError ? error.httpStatus ?? 500 : 500});
