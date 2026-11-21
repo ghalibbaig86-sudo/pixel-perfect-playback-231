@@ -11,11 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SectionRouteImport } from './routes/$section'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as AgentRouteImport } from './routes/agent'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SavedRouteImport } from './routes/saved'
-import { Route as AgentAgentIdRouteImport } from './routes/agent.$agentId'
+import { Route as AgentAgentIdRouteImport } from './routes/agent_.$agentId'
 import { Route as ApiChatRouteImport } from './routes/api.chat'
 import { Route as WidgetAgentIdRouteImport } from './routes/widget.$agentId'
 import { Route as ApiPublicAgentChatRouteImport } from './routes/api.public.agent-chat'
@@ -28,6 +29,11 @@ const IndexRoute = IndexRouteImport.update({
 const SectionRoute = SectionRouteImport.update({
   id: '/$section',
   path: '/$section',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AgentRoute = AgentRouteImport.update({
@@ -51,9 +57,9 @@ const SavedRoute = SavedRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const AgentAgentIdRoute = AgentAgentIdRouteImport.update({
-  id: '/$agentId',
-  path: '/$agentId',
-  getParentRoute: () => AgentRoute,
+  id: '/agent_/$agentId',
+  path: '/agent/$agentId',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
@@ -74,7 +80,8 @@ const ApiPublicAgentChatRoute = ApiPublicAgentChatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$section': typeof SectionRoute
-  '/agent': typeof AgentRouteWithChildren
+  '/account': typeof AccountRoute
+  '/agent': typeof AgentRoute
   '/calendar': typeof CalendarRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
@@ -86,7 +93,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$section': typeof SectionRoute
-  '/agent': typeof AgentRouteWithChildren
+  '/account': typeof AccountRoute
+  '/agent': typeof AgentRoute
   '/calendar': typeof CalendarRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
@@ -99,11 +107,12 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$section': typeof SectionRoute
-  '/agent': typeof AgentRouteWithChildren
+  '/account': typeof AccountRoute
+  '/agent': typeof AgentRoute
   '/calendar': typeof CalendarRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
-  '/agent/$agentId': typeof AgentAgentIdRoute
+  '/agent_/$agentId': typeof AgentAgentIdRoute
   '/api/chat': typeof ApiChatRoute
   '/widget/$agentId': typeof WidgetAgentIdRoute
   '/api/public/agent-chat': typeof ApiPublicAgentChatRoute
@@ -113,6 +122,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$section'
+    | '/account'
     | '/agent'
     | '/calendar'
     | '/reset-password'
@@ -125,6 +135,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$section'
+    | '/account'
     | '/agent'
     | '/calendar'
     | '/reset-password'
@@ -137,11 +148,12 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/$section'
+    | '/account'
     | '/agent'
     | '/calendar'
     | '/reset-password'
     | '/saved'
-    | '/agent/$agentId'
+    | '/agent_/$agentId'
     | '/api/chat'
     | '/widget/$agentId'
     | '/api/public/agent-chat'
@@ -150,10 +162,12 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SectionRoute: typeof SectionRoute
-  AgentRoute: typeof AgentRouteWithChildren
+  AccountRoute: typeof AccountRoute
+  AgentRoute: typeof AgentRoute
   CalendarRoute: typeof CalendarRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SavedRoute: typeof SavedRoute
+  AgentAgentIdRoute: typeof AgentAgentIdRoute
   ApiChatRoute: typeof ApiChatRoute
   WidgetAgentIdRoute: typeof WidgetAgentIdRoute
   ApiPublicAgentChatRoute: typeof ApiPublicAgentChatRoute
@@ -173,6 +187,13 @@ declare module '@tanstack/react-router' {
       path: '/$section'
       fullPath: '/$section'
       preLoaderRoute: typeof SectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/agent': {
@@ -203,12 +224,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SavedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/agent/$agentId': {
-      id: '/agent/$agentId'
-      path: '/$agentId'
+    '/agent_/$agentId': {
+      id: '/agent_/$agentId'
+      path: '/agent/$agentId'
       fullPath: '/agent/$agentId'
       preLoaderRoute: typeof AgentAgentIdRouteImport
-      parentRoute: typeof AgentRoute
+      parentRoute: typeof rootRouteImport
     }
     '/api/chat': {
       id: '/api/chat'
@@ -234,23 +255,15 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AgentRouteChildren {
-  AgentAgentIdRoute: typeof AgentAgentIdRoute
-}
-
-const AgentRouteChildren: AgentRouteChildren = {
-  AgentAgentIdRoute: AgentAgentIdRoute,
-}
-
-const AgentRouteWithChildren = AgentRoute._addFileChildren(AgentRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SectionRoute: SectionRoute,
-  AgentRoute: AgentRouteWithChildren,
+  AccountRoute: AccountRoute,
+  AgentRoute: AgentRoute,
   CalendarRoute: CalendarRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SavedRoute: SavedRoute,
+  AgentAgentIdRoute: AgentAgentIdRoute,
   ApiChatRoute: ApiChatRoute,
   WidgetAgentIdRoute: WidgetAgentIdRoute,
   ApiPublicAgentChatRoute: ApiPublicAgentChatRoute,

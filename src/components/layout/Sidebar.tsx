@@ -1,4 +1,9 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import {Button} from '@/components/ui/button';
+import {useAccount} from '@/components/agent/AccountProvider';
+import {useNavigate} from '@tanstack/react-router';
+import {useQueryClient} from '@tanstack/react-query';
+import {supabase} from '@/integrations/supabase/client';
 import {
   LayoutGrid, PlayCircle, Users, Boxes, Bookmark, Cloud, MessageSquare, Settings, LogOut, CalendarDays, Bot,
 } from "lucide-react";
@@ -17,7 +22,7 @@ export const navItems = [
 
 const bottom = [
   { label: "Settings", to: "/settings", icon: Settings },
-  { label: "Log out", to: "/account", icon: LogOut },
+  { label: "Account", to: "/account", icon: Users },
 ] as const;
 
 function NavIcon({ label, to, icon: Icon, active, expanded = false }: { label: string; to: string; icon: typeof LayoutGrid; active: boolean; expanded?: boolean }) {
@@ -40,6 +45,8 @@ function NavIcon({ label, to, icon: Icon, active, expanded = false }: { label: s
 }
 
 export function Sidebar({ expanded = false }: { expanded?: boolean }) {
+  const {user}=useAccount();const query=useQueryClient(),navigate=useNavigate();
+  const signOut=async()=>{await query.cancelQueries();query.clear();await supabase.auth.signOut();await navigate({to:'/agent',replace:true});};
   const path = useRouterState({ select: (s) => s.location.pathname });
   const isActive = (to: string) => (to === "/" ? path === "/" : path.startsWith(to));
   return (
@@ -51,6 +58,7 @@ export function Sidebar({ expanded = false }: { expanded?: boolean }) {
         </nav>
         <div className="flex w-full flex-col items-center gap-1 pt-3">
           {bottom.map((n) => <NavIcon key={n.to} {...n} active={isActive(n.to)} expanded={expanded} />)}
+          {user&&<Button variant="ghost" title="Sign out" aria-label="Sign out" className={`h-10 text-sidebar-foreground hover:bg-sidebar-accent ${expanded?'w-full justify-start gap-3':'w-10'}`} onClick={signOut}><LogOut className="size-[18px]"/>{expanded&&<span className="text-xs">Sign out</span>}</Button>}
         </div>
       </aside>
       <nav className="fixed inset-x-2 bottom-2 z-40 flex justify-between overflow-x-auto rounded-2xl bg-sidebar p-1.5 md:hidden">

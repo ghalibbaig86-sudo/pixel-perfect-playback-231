@@ -7,6 +7,12 @@ import { routeTree } from "@/routeTree.gen";
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
 describe("App routing", () => {
+  it('opens the agent detail independently of the overview',()=>{
+    const router=createRouter({routeTree,context:{queryClient:new QueryClient()}});
+    const matches=router.matchRoutes('/agent/3c054bcc-3241-4916-baaa-88515397aef8');
+    expect(matches.at(-1)?.routeId).toBe('/agent_/$agentId');
+    expect(matches.map(m=>m.routeId)).not.toContain('/agent');
+  });
   it("matches a page for / instead of falling back to not found", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 

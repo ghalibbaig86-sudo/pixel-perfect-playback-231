@@ -3,9 +3,12 @@ import { Search, Bell, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Button } from '@/components/ui/button';
 import { toast } from "sonner";
 import { Sidebar } from "./Sidebar";
+import {Link} from '@tanstack/react-router';
+import {useAccount} from '@/components/agent/AccountProvider';
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [expanded, setExpanded] = useState(false);
+  const {user}=useAccount();
   return (
     <div className="min-h-screen bg-background">
       <Sidebar expanded={expanded} />
@@ -24,7 +27,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button aria-label="Notifications" onClick={() => toast("You're all caught up")} className="grid h-8 w-8 place-items-center rounded-lg bg-card text-muted-foreground hover:text-foreground">
               <Bell className="h-4 w-4" />
             </button>
-            <div className="grid h-8 w-8 place-items-center rounded-full bg-lavender text-[11px] font-semibold text-violet">GB</div>
+            <Button asChild variant="secondary" size="sm"><Link to={user?'/account':'/agent'}>{user?'My account':'Sign in'}</Link></Button>
           </div>
         </header>
         {children}
