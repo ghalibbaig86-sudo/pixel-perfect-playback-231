@@ -14,6 +14,7 @@ import { Route as SectionRouteImport } from './routes/$section'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AgentRouteImport } from './routes/agent'
 import { Route as CalendarRouteImport } from './routes/calendar'
+import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as AgentAgentIdRouteImport } from './routes/agent_.$agentId'
@@ -44,6 +45,11 @@ const AgentRoute = AgentRouteImport.update({
 const CalendarRoute = CalendarRouteImport.update({
   id: '/calendar',
   path: '/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/agent': typeof AgentRoute
   '/calendar': typeof CalendarRoute
+  '/messages': typeof MessagesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
   '/agent/$agentId': typeof AgentAgentIdRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/agent': typeof AgentRoute
   '/calendar': typeof CalendarRoute
+  '/messages': typeof MessagesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
   '/agent/$agentId': typeof AgentAgentIdRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/agent': typeof AgentRoute
   '/calendar': typeof CalendarRoute
+  '/messages': typeof MessagesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
   '/agent_/$agentId': typeof AgentAgentIdRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/agent'
     | '/calendar'
+    | '/messages'
     | '/reset-password'
     | '/saved'
     | '/agent/$agentId'
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/agent'
     | '/calendar'
+    | '/messages'
     | '/reset-password'
     | '/saved'
     | '/agent/$agentId'
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/agent'
     | '/calendar'
+    | '/messages'
     | '/reset-password'
     | '/saved'
     | '/agent_/$agentId'
@@ -165,6 +177,7 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   AgentRoute: typeof AgentRoute
   CalendarRoute: typeof CalendarRoute
+  MessagesRoute: typeof MessagesRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SavedRoute: typeof SavedRoute
   AgentAgentIdRoute: typeof AgentAgentIdRoute
@@ -208,6 +221,13 @@ declare module '@tanstack/react-router' {
       path: '/calendar'
       fullPath: '/calendar'
       preLoaderRoute: typeof CalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -261,6 +281,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   AgentRoute: AgentRoute,
   CalendarRoute: CalendarRoute,
+  MessagesRoute: MessagesRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SavedRoute: SavedRoute,
   AgentAgentIdRoute: AgentAgentIdRoute,
