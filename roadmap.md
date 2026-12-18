@@ -5,3 +5,5 @@
 - [ ] Google Sheets, Gmail and Google Calendar connections per business (needs Google sign-in setup by the owner).
 - [ ] WhatsApp, Instagram, Messenger, Telegram channels and human takeover of live chats (needs provider setup).
 - [ ] Voice conversations.
+- [x] Clean sidebar scrolling at short screen heights.
+- [x] Messages inbox with saved website conversations, customer details and channel filters.

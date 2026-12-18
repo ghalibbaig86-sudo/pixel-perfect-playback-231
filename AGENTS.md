@@ -17,3 +17,4 @@
 - Publishing writes an immutable agent_versions snapshot before changing the live configuration, so a failed publish leaves the live agent untouched; restoring a version copies it into the draft only.
 - FAQs, knowledge sources and lead-capture settings live inside the agent configuration so the draft/published split covers them without extra tables.
 - Agent prompt, readiness and lead rules are pure modules in src/lib (agent-prompt, agent-readiness) shared by the builder and the visitor route, and covered by tests.
+- The unified Messages inbox reads owner-scoped, paginated agent_visitors through authenticated server functions; existing records are website-only because channel previews are never persisted.
