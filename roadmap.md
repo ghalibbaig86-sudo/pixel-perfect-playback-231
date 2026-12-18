@@ -1,6 +1,7 @@
-- [ ] Add reference-inspired collapsible sidebar with Calendar and Agent navigation.
-- [ ] Add dashboard calendar and a navigable calendar page.
-- [ ] Add Agent overview and one account-persisted AI conversation with sign-in.
-- [ ] Verify navigation, calendar, sidebar, and chat persistence.
-- [ ] Build business agent creation, customization, knowledge, visitor chat, and installation.
-- [ ] Add per-business Google setup; defer WhatsApp and voice until provider setup.
+- [x] Collapsible sidebar with Calendar and Agent navigation; dashboard calendar and calendar page.
+- [x] Agent builder: creation wizard, Build/Train/Integrations/Tools/Publish tabs, autosave, live preview, lead capture, version history, website install.
+- [ ] AI model picker with fallback order in the builder.
+- [ ] PDF knowledge import and business-hours greeting.
+- [ ] Google Sheets, Gmail and Google Calendar connections per business (needs Google sign-in setup by the owner).
+- [ ] WhatsApp, Instagram, Messenger, Telegram channels and human takeover of live chats (needs provider setup).
+- [ ] Voice conversations.

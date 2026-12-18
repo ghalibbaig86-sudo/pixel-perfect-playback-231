@@ -16,7 +16,7 @@ export async function handleChat(request: Request) {
   catch { return Response.json({error:'Please send a valid message.'},{status:400}); }
   const userId = auth.user.id;
   const save = async (items: UIMessage[]) => {
-    const {error} = await db.from('agent_conversations').upsert({user_id:userId,messages:JSON.parse(JSON.stringify(items)) as Json,updated_at:new Date().toISOString()});
+    const {error} = await db.from('agent_conversations').upsert({user_id:userId,messages:JSON.parse(JSON.stringify(items)) as Exclude<Json, null>,updated_at:new Date().toISOString()});
     if(error) throw new Error(`Chat could not be saved: ${error.message}`);
   };
   try {

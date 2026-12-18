@@ -16,21 +16,58 @@ export type Database = {
     Tables: {
       agent_conversations: {
         Row: {
-          messages: Json
+          messages: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          messages?: Json
+          messages?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
-          messages?: Json
+          messages?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
         Relationships: []
+      }
+      agent_versions: {
+        Row: {
+          agent_id: string
+          config: NonNullable<Json>
+          created_at: string
+          id: string
+          user_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          agent_id: string
+          config: NonNullable<Json>
+          created_at?: string
+          id?: string
+          user_id: string
+          version: number
+        }
+        Update: {
+          agent_id?: string
+          config?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_versions_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "business_agents"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       agent_visitors: {
         Row: {
@@ -38,15 +75,16 @@ export type Database = {
           created_at: string
           id: string
           lead: Json | null
-          messages: Json
+          messages: NonNullable<Json>
           session_hash: string
         }
+        ComputedFields: never
         Insert: {
           agent_id: string
           created_at?: string
           id?: string
           lead?: Json | null
-          messages?: Json
+          messages?: NonNullable<Json>
           session_hash: string
         }
         Update: {
@@ -54,7 +92,7 @@ export type Database = {
           created_at?: string
           id?: string
           lead?: Json | null
-          messages?: Json
+          messages?: NonNullable<Json>
           session_hash?: string
         }
         Relationships: [
@@ -70,7 +108,7 @@ export type Database = {
       business_agents: {
         Row: {
           archived: boolean
-          config: Json
+          config: NonNullable<Json>
           created_at: string
           id: string
           name: string
@@ -78,9 +116,10 @@ export type Database = {
           published_config: Json | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           id?: string
           name: string
@@ -90,7 +129,7 @@ export type Database = {
         }
         Update: {
           archived?: boolean
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           id?: string
           name?: string
@@ -106,6 +145,7 @@ export type Database = {
           display_name: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           display_name?: string

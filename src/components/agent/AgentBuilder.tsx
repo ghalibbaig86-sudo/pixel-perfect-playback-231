@@ -1,31 +1,125 @@
-import {useState} from 'react';
-import {useServerFn} from '@tanstack/react-start';
-import {Link} from '@tanstack/react-router';
-import {Save,Upload,RotateCcw,Copy,ArrowLeft,MessageCircle} from 'lucide-react';
-import {Button} from '@/components/ui/button';
-import {Input} from '@/components/ui/input';
-import {Textarea} from '@/components/ui/textarea';
-import {BusinessChat} from './BusinessChat';
-import {saveAgent,agentActivity} from '@/lib/business-agents.functions';
-import {defaultConfig,agentConfigSchema,type AgentConfig} from '@/lib/agent-config';
-import type {Tables} from '@/integrations/supabase/types';
-import {toast} from 'sonner';
-const sections=['Identity','Appearance','Behavior','Knowledge','Install','Activity','Connections','Voice'];
-export function AgentBuilder({agent}:{agent:Tables<'business_agents'>}){
- const [config,setConfig]=useState<AgentConfig>(()=>({...defaultConfig,...agentConfigSchema.parse(agent.config)})),[name,setName]=useState(agent.name),[section,setSection]=useState('Identity'),[reset,setReset]=useState(0),[url,setUrl]=useState(''),[dirty,setDirty]=useState(false),[activity,setActivity]=useState<Tables<'agent_visitors'>[]|unknown[]>([]),[open,setOpen]=useState(true),[paused,setPaused]=useState(agent.paused);
- const save=useServerFn(saveAgent),loadActivity=useServerFn(agentActivity);
- const change=<K extends keyof AgentConfig>(key:K,value:AgentConfig[K])=>{setConfig(c=>({...c,[key]:value}));setDirty(true);};
- const field=(label:string,key:keyof AgentConfig,multi=false)=><label className="block space-y-2 text-xs font-medium" key={key}>{label}{multi?<Textarea value={String(config[key])} onChange={e=>change(key,e.target.value as never)} rows={5}/>:<Input value={String(config[key])} onChange={e=>change(key,e.target.value as never)}/>}</label>;
- const store=async(publish=false)=>{try{await save({data:{id:agent.id,name,config,publish}});setDirty(false);toast.success(publish?'Agent is live.':'Draft saved.');}catch(e){toast.error(e instanceof Error?e.message:'Save failed');}};
- return <div><header className="mb-5 flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><Button asChild variant="ghost" size="icon"><Link to="/agent" aria-label="Back to agents"><ArrowLeft/></Link></Button><div><h1 className="text-xl font-semibold">{name}</h1><p className="text-xs text-muted-foreground">{dirty?'Unsaved changes':'Draft saved'} · Agent builder</p></div></div><div className="flex gap-2"><Button variant="outline" size="sm" onClick={()=>store()}><Save/>Save draft</Button><Button size="sm" onClick={()=>store(true)}><Upload/>Publish agent</Button></div></header>
- <div className="grid gap-6 xl:grid-cols-[190px_320px_minmax(0,1fr)]"><nav className="flex gap-1 overflow-x-auto xl:flex-col">{sections.map(s=><Button key={s} variant="ghost" className={`justify-start ${section===s?'bg-lavender text-violet':''}`} onClick={()=>{setSection(s);if(s==='Activity')loadActivity({data:agent.id}).then(setActivity).catch(e=>toast.error(e.message));}}>{s}</Button>)}</nav><section className="space-y-5"><h2 className="text-sm font-semibold">{section}</h2>
- {section==='Identity'&&<><label className="block text-xs">Agent name<Input value={name} onChange={e=>{setName(e.target.value);setDirty(true);}}/></label>{field('Business name','business')}{field('Website','website')}{field('Welcome message','welcome',true)}{field('Suggested questions (one per line)','questions',true)}{field('Avatar image URL','avatar')}<label className="block text-xs">Upload avatar<input type="file" accept="image/*" onChange={e=>{const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>change('avatar',String(reader.result));reader.readAsDataURL(file);}}/></label></>}
- {section==='Appearance'&&<>{(['color','background','textColor'] as const).map(k=><label key={k} className="flex items-center justify-between text-xs">{k==='color'?'Header color':k==='background'?'Background':'Text color'}<input type="color" aria-label={k} value={config[k]} onChange={e=>change(k,e.target.value)} className="h-8 w-12 cursor-pointer"/></label>)}{(['width','height','launcher','radius'] as const).map(k=><label key={k} className="block text-xs">{k} · {config[k]}px<input type="range" aria-label={k} className="mt-2 w-full accent-primary" min={k==='width'?280:k==='height'?360:k==='launcher'?36:0} max={k==='width'?520:k==='height'?760:k==='launcher'?88:24} value={config[k]} onChange={e=>change(k,Number(e.target.value))}/></label>)}<div className="flex gap-2">{(['left','right'] as const).map(p=><Button key={p} variant={config.position===p?'default':'outline'} onClick={()=>change('position',p)}>{p}</Button>)}</div></>}
- {section==='Behavior'&&<>{field('Instructions','instructions',true)}{field('Language','language')}{field('Tone','tone')}{field('Support contact','contact')}</>}
- {section==='Knowledge'&&<>{field('Business information and FAQs','knowledge',true)}<label className="block text-xs">Import text file<input type="file" accept=".txt,.md" onChange={async e=>{const file=e.target.files?.[0];if(file)change('knowledge',config.knowledge+'\n'+await file.text());}}/></label><p className="text-xs text-muted-foreground">Website and PDF import are not yet active.</p></>}
- {section==='Install'&&<>{field('Allowed domains (one per line)','domains')}<p className="text-xs text-muted-foreground">Publish the app before installing this widget on your website.</p><Button variant="outline" onClick={()=>{navigator.clipboard.writeText(`<script src="${window.location.origin}/coreply-widget.js" data-agent="${agent.id}" data-position="${config.position}" data-width="${config.width}" data-height="${config.height}" data-launcher="${config.launcher}" data-color="${config.color}" data-radius="${config.radius}" defer></script>`);toast.success('Embed code copied');}}><Copy/>Copy embed code</Button><Button asChild variant="outline"><Link to="/widget/$agentId" params={{agentId:agent.id}}>Open public test</Link></Button><Button variant="outline" onClick={async()=>{await save({data:{id:agent.id,name,config,paused:!paused}});setPaused(!paused);toast.success(paused?'Agent resumed':'Agent paused');}}> {paused?'Resume agent':'Pause agent'}</Button></>}
- {section==='Activity'&&<><p className="text-sm">{activity.length} recorded conversations</p>{activity.map((item,i)=><details key={i} className="border-b border-border py-3"><summary className="text-xs">Conversation {i+1}</summary><pre className="overflow-auto whitespace-pre-wrap text-xs">{JSON.stringify(item,null,2)}</pre></details>)}</>}
- {section==='Connections'&&<>{['Google Sheets','Gmail','Google Calendar','WhatsApp'].map(service=><div key={service} className="border-b border-border py-4"><h3 className="text-sm font-medium">{service}</h3><p className="mt-1 text-xs text-muted-foreground">{service==='WhatsApp'?'Later phase · business authorization required':'Setup required · each business authorizes its own account'}</p></div>)}</>}
- {section==='Voice'&&<p className="text-sm text-muted-foreground">Voice calls are planned for a later phase and are not active.</p>}
- </section><section className="relative min-w-0 min-h-[700px] overflow-hidden rounded-lg border border-border bg-muted"><div className="flex items-center gap-2 border-b border-border bg-card p-3"><Input aria-label="Website preview URL" placeholder="https://your-business.com" value={url} onChange={e=>setUrl(e.target.value)}/><Button variant="ghost" size="icon" title="Reset test conversation" onClick={()=>setReset(x=>x+1)}><RotateCcw/></Button></div>{url.startsWith('https://')?<iframe title="Website preview" src={url} sandbox="allow-scripts allow-forms" className="absolute inset-x-0 top-16 h-[640px] w-full"/>:<div className="p-10"><div className="mb-5 h-5 w-36 rounded bg-border"/><div className="h-40 rounded bg-background"/><div className="mt-5 grid grid-cols-3 gap-3">{[0,1,2].map(i=><div key={i} className="h-28 rounded bg-background"/>)}</div></div>}{open&&<div className="absolute bottom-20 overflow-hidden border border-border shadow-lg" style={{[config.position]:16,width:`min(${config.width}px, calc(100% - 32px))`,height:config.height,maxHeight:560,borderRadius:config.radius,backgroundColor:config.background,color:config.textColor}}><BusinessChat key={reset} id={agent.id} config={config} test/></div>}<Button className="absolute bottom-4 rounded-full" aria-label="Chat launcher" aria-expanded={open} onClick={()=>setOpen(!open)} style={{[config.position]:16,width:config.launcher,height:config.launcher,backgroundColor:config.color}}><MessageCircle/></Button></section></div></div>;
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useServerFn } from '@tanstack/react-start';
+import { Link } from '@tanstack/react-router';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { saveAgent, publishAgent, setAgentOffline, listVersions, restoreVersion } from '@/lib/business-agents.functions';
+import { readConfig, type AgentConfig } from '@/lib/agent-config';
+import { agentStatus, canPublish } from '@/lib/agent-readiness';
+import type { Tables } from '@/integrations/supabase/types';
+import { BuildTab } from './builder/BuildTab';
+import { TrainTab } from './builder/TrainTab';
+import { IntegrationsTab } from './builder/IntegrationsTab';
+import { ToolsTab } from './builder/ToolsTab';
+import { PublishTab, type VersionRow } from './builder/PublishTab';
+import { StatusBadge, type Change } from './builder/fields';
+
+const tabs = ['Build', 'Train', 'Integrations', 'Tools', 'Publish'] as const;
+type SaveState = 'saved' | 'unsaved' | 'saving' | 'error';
+const saveLabel: Record<SaveState, string> = { saved: 'All changes saved', unsaved: 'Unsaved changes', saving: 'Saving…', error: 'Could not save' };
+
+export function AgentBuilder({ agent: initial }: { agent: Tables<'business_agents'> }) {
+  const [agent, setAgent] = useState(initial);
+  const [name, setName] = useState(initial.name);
+  const [config, setConfig] = useState<AgentConfig>(() => readConfig(initial.config));
+  const [tab, setTab] = useState<string>('Build');
+  const [saveState, setSaveState] = useState<SaveState>('saved');
+  const [busy, setBusy] = useState(false);
+  const [versions, setVersions] = useState<VersionRow[]>([]);
+  const save = useServerFn(saveAgent), publish = useServerFn(publishAgent), offline = useServerFn(setAgentOffline), loadVersions = useServerFn(listVersions), restore = useServerFn(restoreVersion);
+
+  const snapshot = JSON.stringify({ name, config });
+  const saved = useRef(snapshot);
+  const current = useRef({ name, config, snapshot });
+  current.current = { name, config, snapshot };
+
+  const change: Change = useCallback((key, value) => setConfig((c) => ({ ...c, [key]: value })), []);
+  const persist = useCallback(async () => {
+    const draft = current.current;
+    if (!draft.name.trim()) { setSaveState('error'); return; }
+    setSaveState('saving');
+    try {
+      await save({ data: { id: initial.id, name: draft.name, config: draft.config } });
+      saved.current = draft.snapshot;
+      setSaveState(current.current.snapshot === draft.snapshot ? 'saved' : 'unsaved');
+    } catch (e) {
+      setSaveState('error'); // Edits stay on screen so nothing is lost.
+      toast.error(e instanceof Error ? e.message : 'Save failed');
+    }
+  }, [save, initial.id]);
+
+  // Autosave about a second after the last edit.
+  useEffect(() => {
+    if (snapshot === saved.current) return;
+    setSaveState('unsaved');
+    const timer = setTimeout(() => void persist(), 1000);
+    return () => clearTimeout(timer);
+  }, [snapshot, persist]);
+  useEffect(() => {
+    if (saveState === 'saved') return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [saveState]);
+  useEffect(() => { loadVersions({ data: initial.id }).then(setVersions).catch(() => undefined); }, [loadVersions, initial.id]);
+
+  const status = agentStatus(agent);
+  const unpublished = status !== 'draft' && JSON.stringify(readConfig(agent.published_config)) !== JSON.stringify(config);
+  const run = async (work: () => Promise<void>) => {
+    setBusy(true);
+    try { await work(); } catch (e) { toast.error(e instanceof Error ? e.message : 'Something went wrong. Your live agent was not changed.'); } finally { setBusy(false); }
+  };
+  const onPublish = () => {
+    if (!canPublish(name, config)) { setTab('Publish'); toast.error('Finish the checklist before publishing.'); return; }
+    void run(async () => {
+      const draft = current.current;
+      const result = await publish({ data: { id: initial.id, name: draft.name, config: draft.config } });
+      saved.current = draft.snapshot;
+      setAgent(result.agent);
+      setVersions((v) => [result.version, ...v]);
+      setSaveState(current.current.snapshot === draft.snapshot ? 'saved' : 'unsaved');
+      toast.success(`Version ${result.version.version} is live.`);
+    });
+  };
+  const onOffline = (value: boolean) => void run(async () => { setAgent(await offline({ data: { id: initial.id, offline: value } })); toast.success(value ? 'Agent is offline.' : 'Agent is back online.'); });
+  const onRestore = (versionId: string) => void run(async () => {
+    const row = await restore({ data: { agentId: initial.id, versionId } });
+    const restored = readConfig(row.config);
+    saved.current = JSON.stringify({ name: current.current.name, config: restored });
+    setAgent(row);
+    setConfig(restored);
+    toast.success('Restored into your draft. Publish to make it live.');
+  });
+
+  return (
+    <div>
+      <header className="mb-4 grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <div className="min-w-0">
+          <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground"><Link to="/agent" className="hover:text-foreground">Agents</Link> / Builder</nav>
+          <div className="mt-1 flex min-w-0 items-center gap-2">
+            <input aria-label="Agent name" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} size={Math.max(name.length, 6)} className="min-w-0 max-w-full shrink truncate rounded-md bg-transparent text-xl font-semibold outline-hidden focus-visible:ring-2 focus-visible:ring-ring" />
+            <StatusBadge status={status} />
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <p role="status" className={`hidden text-xs sm:block ${saveState === 'error' ? 'text-destructive' : 'text-muted-foreground'}`}>
+            {saveState === 'error' && !name.trim() ? 'Add a name to save' : saveLabel[saveState]}
+            {saveState === 'error' && name.trim() && <Button variant="link" size="sm" className="h-auto px-1" onClick={() => void persist()}>Retry</Button>}
+          </p>
+          <Button size="sm" disabled={busy || (status === 'live' && !unpublished)} onClick={onPublish}>{status === 'draft' ? 'Publish' : unpublished || status === 'offline' ? 'Update live' : 'Published'}</Button>
+        </div>
+      </header>
+      <p role="status" className={`mb-3 text-xs sm:hidden ${saveState === 'error' ? 'text-destructive' : 'text-muted-foreground'}`}>{saveLabel[saveState]}</p>
+
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList className="mb-5 max-w-full justify-start overflow-x-auto">{tabs.map((t) => <TabsTrigger key={t} value={t}>{t}</TabsTrigger>)}</TabsList>
+        <TabsContent value="Build"><BuildTab agentId={initial.id} config={config} change={change} /></TabsContent>
+        <TabsContent value="Train"><TrainTab agentId={initial.id} config={config} change={change} /></TabsContent>
+        <TabsContent value="Integrations"><IntegrationsTab status={status} /></TabsContent>
+        <TabsContent value="Tools"><ToolsTab agentId={initial.id} /></TabsContent>
+        <TabsContent value="Publish"><PublishTab agentId={initial.id} name={name} config={config} change={change} status={status} unpublished={unpublished} busy={busy} versions={versions} onPublish={onPublish} onOffline={onOffline} onRestore={onRestore} /></TabsContent>
+      </Tabs>
+    </div>
+  );
 }

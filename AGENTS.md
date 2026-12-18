@@ -14,3 +14,6 @@
 - Customer chat uses a public server route with server-held business knowledge; owner previews require a verified owner token.
 - Agent detail routes use a non-nested file route so the overview does not render in place of the builder.
 - Use the Gateway SDK's native Responses stream and adapt its text events to the AI Elements UI-message protocol.
+- Publishing writes an immutable agent_versions snapshot before changing the live configuration, so a failed publish leaves the live agent untouched; restoring a version copies it into the draft only.
+- FAQs, knowledge sources and lead-capture settings live inside the agent configuration so the draft/published split covers them without extra tables.
+- Agent prompt, readiness and lead rules are pure modules in src/lib (agent-prompt, agent-readiness) shared by the builder and the visitor route, and covered by tests.

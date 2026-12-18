@@ -29,6 +29,13 @@
       "when": 1795168920187,
       "tag": "0003_business_agents",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797552638763,
+      "tag": "0004_agent_versions",
+      "breakpoints": true
     }
   ]
 }
