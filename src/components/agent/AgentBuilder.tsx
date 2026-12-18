@@ -3,7 +3,9 @@ import { useServerFn } from '@tanstack/react-start';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ArrowLeft, GraduationCap, Inbox, Paintbrush, Plug, Rocket } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import mascot from '@/assets/core-agent.png';
 import { saveAgent, publishAgent, setAgentOffline, listVersions, restoreVersion } from '@/lib/business-agents.functions';
 import { readConfig, type AgentConfig } from '@/lib/agent-config';
 import { agentStatus, canPublish } from '@/lib/agent-readiness';
@@ -13,9 +15,9 @@ import { TrainTab } from './builder/TrainTab';
 import { IntegrationsTab } from './builder/IntegrationsTab';
 import { ToolsTab } from './builder/ToolsTab';
 import { PublishTab, type VersionRow } from './builder/PublishTab';
-import { StatusBadge, type Change } from './builder/fields';
+import { StatusBadge, inkPill, type Change } from './builder/fields';
 
-const tabs = ['Build', 'Train', 'Integrations', 'Tools', 'Publish'] as const;
+const tabs = [{ id: 'Build', icon: Paintbrush }, { id: 'Train', icon: GraduationCap }, { id: 'Integrations', icon: Plug }, { id: 'Tools', icon: Inbox }, { id: 'Publish', icon: Rocket }] as const;
 type SaveState = 'saved' | 'unsaved' | 'saving' | 'error';
 const saveLabel: Record<SaveState, string> = { saved: 'All changes saved', unsaved: 'Unsaved changes', saving: 'Saving…', error: 'Could not save' };
 
@@ -94,32 +96,37 @@ export function AgentBuilder({ agent: initial }: { agent: Tables<'business_agent
 
   return (
     <div>
-      <header className="mb-4 grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-        <div className="min-w-0">
-          <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground"><Link to="/agent" className="hover:text-foreground">Agents</Link> / Builder</nav>
-          <div className="mt-1 flex min-w-0 items-center gap-2">
-            <input aria-label="Agent name" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} size={Math.max(name.length, 6)} className="min-w-0 max-w-full shrink truncate rounded-md bg-transparent text-xl font-semibold outline-hidden focus-visible:ring-2 focus-visible:ring-ring" />
-            <StatusBadge status={status} />
+      <header className="card-surface animate-in-up mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-3 sm:p-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <Link to="/agent" aria-label="Back to agents" title="Back to agents" className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition-colors hover:text-foreground"><ArrowLeft className="size-4" /></Link>
+          <img src={config.avatar || mascot} alt="" width={816} height={816} className="thumb-violet hidden size-11 shrink-0 rounded-2xl object-cover sm:block" />
+          <div className="min-w-0">
+            <div className="flex min-w-0 items-center gap-2">
+              <input aria-label="Agent name" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} size={Math.max(name.length, 6)} className="min-w-0 max-w-full shrink truncate rounded-md bg-transparent text-base font-semibold outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:text-lg" />
+              <StatusBadge status={status} />
+            </div>
+            <p role="status" className={`mt-0.5 text-[11px] ${saveState === 'error' ? 'text-destructive' : 'text-muted-foreground'}`}>
+              {saveState === 'error' && !name.trim() ? 'Add a name to save' : saveLabel[saveState]}
+              {saveState === 'error' && name.trim() && <Button variant="link" size="sm" className="h-auto px-1 text-[11px]" onClick={() => void persist()}>Retry</Button>}
+            </p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <p role="status" className={`hidden text-xs sm:block ${saveState === 'error' ? 'text-destructive' : 'text-muted-foreground'}`}>
-            {saveState === 'error' && !name.trim() ? 'Add a name to save' : saveLabel[saveState]}
-            {saveState === 'error' && name.trim() && <Button variant="link" size="sm" className="h-auto px-1" onClick={() => void persist()}>Retry</Button>}
-          </p>
-          <Button size="sm" disabled={busy || (status === 'live' && !unpublished)} onClick={onPublish}>{status === 'draft' ? 'Publish' : unpublished || status === 'offline' ? 'Update live' : 'Published'}</Button>
-        </div>
+        <Button size="sm" className={cn(inkPill, 'px-4')} disabled={busy || (status === 'live' && !unpublished)} onClick={onPublish}><Rocket />{status === 'draft' ? 'Publish' : unpublished || status === 'offline' ? 'Update live' : 'Published'}</Button>
       </header>
-      <p role="status" className={`mb-3 text-xs sm:hidden ${saveState === 'error' ? 'text-destructive' : 'text-muted-foreground'}`}>{saveLabel[saveState]}</p>
 
-      <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="mb-5 max-w-full justify-start overflow-x-auto">{tabs.map((t) => <TabsTrigger key={t} value={t}>{t}</TabsTrigger>)}</TabsList>
-        <TabsContent value="Build"><BuildTab agentId={initial.id} config={config} change={change} /></TabsContent>
-        <TabsContent value="Train"><TrainTab agentId={initial.id} config={config} change={change} /></TabsContent>
-        <TabsContent value="Integrations"><IntegrationsTab status={status} /></TabsContent>
-        <TabsContent value="Tools"><ToolsTab agentId={initial.id} /></TabsContent>
-        <TabsContent value="Publish"><PublishTab agentId={initial.id} name={name} config={config} change={change} status={status} unpublished={unpublished} busy={busy} versions={versions} onPublish={onPublish} onOffline={onOffline} onRestore={onRestore} /></TabsContent>
-      </Tabs>
+      <nav aria-label="Builder tabs" className="animate-in-up mb-3 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-card p-1" style={{ boxShadow: 'var(--shadow-card)', animationDelay: '60ms' }}>
+        {tabs.map(({ id, icon: Icon }) => (
+          <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)} className={cn('flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-colors', tab === id ? 'bg-ink text-ink-foreground' : 'text-muted-foreground hover:text-foreground')}>
+            <Icon className="size-3.5" />{id}
+          </button>
+        ))}
+      </nav>
+
+      {tab === 'Build' && <BuildTab agentId={initial.id} config={config} change={change} />}
+      {tab === 'Train' && <TrainTab agentId={initial.id} config={config} change={change} />}
+      {tab === 'Integrations' && <IntegrationsTab status={status} />}
+      {tab === 'Tools' && <ToolsTab agentId={initial.id} />}
+      {tab === 'Publish' && <PublishTab agentId={initial.id} name={name} config={config} change={change} status={status} unpublished={unpublished} busy={busy} versions={versions} onPublish={onPublish} onOffline={onOffline} onRestore={onRestore} />}
     </div>
   );
 }

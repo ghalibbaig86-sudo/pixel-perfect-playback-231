@@ -26,13 +26,13 @@ export function PreviewCanvas({ agentId, config }: { agentId: string; config: Ag
   const showSite = /^https:\/\/[^\s]+\.[^\s]+/.test(url);
 
   return (
-    <section aria-label="Live preview" className="min-w-0 overflow-hidden rounded-lg border border-border bg-muted">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border bg-card p-3">
+    <section aria-label="Live preview" className="card-surface animate-in-up min-w-0 overflow-hidden">
+      <div className="soft-fields flex flex-wrap items-center gap-2 border-b border-border p-3">
         <Segmented label="Preview channel" value={channel} options={channels} onChange={setChannel} />
         {channel === 'website' && (
           <div role="group" aria-label="Device" className="flex gap-1">
-            <Button variant={device === 'desktop' ? 'secondary' : 'ghost'} size="icon" aria-label="Desktop preview" aria-pressed={device === 'desktop'} onClick={() => setDevice('desktop')}><Monitor /></Button>
-            <Button variant={device === 'mobile' ? 'secondary' : 'ghost'} size="icon" aria-label="Mobile preview" aria-pressed={device === 'mobile'} onClick={() => setDevice('mobile')}><Smartphone /></Button>
+            <Button className="rounded-full" variant={device === 'desktop' ? 'secondary' : 'ghost'} size="icon" aria-label="Desktop preview" aria-pressed={device === 'desktop'} onClick={() => setDevice('desktop')}><Monitor /></Button>
+            <Button className="rounded-full" variant={device === 'mobile' ? 'secondary' : 'ghost'} size="icon" aria-label="Mobile preview" aria-pressed={device === 'mobile'} onClick={() => setDevice('mobile')}><Smartphone /></Button>
           </div>
         )}
         <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setReset((x) => x + 1)}><RotateCcw />Reset chat</Button>
@@ -40,18 +40,21 @@ export function PreviewCanvas({ agentId, config }: { agentId: string; config: Ag
       </div>
 
       {channel === 'website' ? (
-        <div className="p-3">
-          <div className={`relative mx-auto h-[640px] overflow-hidden rounded-md bg-background ${device === 'mobile' ? 'max-w-[390px]' : ''}`}>
+        <div className="bg-lavender/50 p-3 sm:p-4">
+          <div className={`relative mx-auto h-[640px] overflow-hidden rounded-xl bg-card shadow-sm ${device === 'mobile' ? 'max-w-[390px]' : ''}`}>
             {showSite ? (
               <>
                 <iframe title="Website preview" src={url} sandbox="allow-scripts allow-forms" className="h-full w-full" />
                 <p className="absolute left-2 top-2 max-w-[60%] rounded bg-card/90 px-2 py-1 text-[11px] text-muted-foreground">If the page stays blank, that site does not allow previews. Install the widget to test it there.</p>
               </>
             ) : (
-              <div className="p-8" aria-hidden>
-                <div className="mb-5 h-5 w-36 rounded bg-border" />
-                <div className="h-40 rounded bg-muted" />
-                <div className="mt-5 grid grid-cols-3 gap-3">{[0, 1, 2].map((i) => <div key={i} className="h-28 rounded bg-muted" />)}</div>
+              <div aria-hidden>
+                <div className="flex h-9 items-center gap-1.5 border-b border-border px-3"><span className="size-2 rounded-full bg-blush" /><span className="size-2 rounded-full bg-lavender-strong" /><span className="size-2 rounded-full bg-mint" /><span className="ml-3 h-4 flex-1 rounded-full bg-muted" /></div>
+                <div className="p-6">
+                  <div className="mb-5 h-4 w-32 rounded-full bg-lavender" />
+                  <div className="thumb-violet h-36 rounded-2xl" />
+                  <div className="mt-4 grid grid-cols-3 gap-3">{[0, 1, 2].map((i) => <div key={i} className="h-24 rounded-xl bg-muted" />)}</div>
+                </div>
               </div>
             )}
             {open && (
@@ -66,8 +69,8 @@ export function PreviewCanvas({ agentId, config }: { agentId: string; config: Ag
           </div>
         </div>
       ) : (
-        <div className="p-4">
-          <div className="mx-auto h-[640px] max-w-[360px] overflow-hidden rounded-[28px] border-8 border-ink bg-background">{chat}</div>
+        <div className="bg-lavender/50 p-4">
+          <div className="mx-auto h-[640px] max-w-[360px] overflow-hidden rounded-[32px] border-8 border-ink bg-background shadow-lg">{chat}</div>
           <p className="mt-3 text-center text-xs text-muted-foreground">Preview only — {channel === 'whatsapp' ? 'WhatsApp' : 'Instagram'} is not connected. Replies use the same agent with messaging-style answers.</p>
         </div>
       )}

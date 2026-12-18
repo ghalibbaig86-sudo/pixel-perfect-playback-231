@@ -199,3 +199,16 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* Soft, borderless fields used inside agent builder cards. */
+.soft-fields :is(input:not([type="color"], [type="range"], [type="file"], [type="checkbox"], [type="radio"]), textarea) {
+  border-color: transparent;
+  background-color: var(--background);
+  border-radius: calc(var(--radius) - 2px);
+  box-shadow: none;
+  font-size: 0.8125rem;
+}
+.soft-fields :is(input:not([type="color"], [type="range"], [type="file"], [type="checkbox"], [type="radio"]), textarea):focus-visible {
+  background-color: var(--card);
+  border-color: var(--lavender-strong);
+}

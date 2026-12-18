@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { useNavigate } from '@tanstack/react-router';
-import { Sparkles } from 'lucide-react';
+import { CalendarCheck, Camera, Globe, Headphones, Smartphone, Sparkles, TrendingUp, UserPlus, type LucideIcon } from 'lucide-react';
+import mascot from '@/assets/core-agent.png';
+import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,15 +12,21 @@ import { proposeAgent } from '@/lib/agent-proposal.functions';
 import { saveAgent } from '@/lib/business-agents.functions';
 import { defaultConfig, readConfig, type AgentConfig } from '@/lib/agent-config';
 import { agentTemplates } from '@/lib/agent-templates';
-import { Field } from './builder/fields';
+import { Field, inkPill } from './builder/fields';
 
-const steps = ['Identity', 'Knowledge', 'Channel', 'Review'] as const;
-const channelChoices = [
-  { id: 'website', title: 'Website widget', note: 'Ready to install after you publish.' },
-  { id: 'whatsapp', title: 'WhatsApp', note: 'Preview only for now — connecting comes later.' },
-  { id: 'instagram', title: 'Instagram', note: 'Preview only for now — connecting comes later.' },
+const steps = [
+  { title: 'Identity', heading: 'Who is this agent for?', tip: 'Pick the job closest to what you need. You can change every detail later in the builder.' },
+  { title: 'Knowledge', heading: 'What should it know?', tip: 'Paste prices, opening hours and policies. The agent only answers from what you give it.' },
+  { title: 'Channel', heading: 'Where will customers chat?', tip: 'The website chat works today. WhatsApp and Instagram are previews for now.' },
+  { title: 'Review', heading: 'Ready to create your draft', tip: 'Nothing goes live yet. You will preview and publish from the builder.' },
 ] as const;
-const card = (active: boolean) => `cursor-pointer rounded-lg border p-4 text-left transition-colors ${active ? 'border-violet bg-lavender' : 'border-border bg-card hover:border-lavender-strong'}`;
+const roleIcons: Record<string, LucideIcon> = { support: Headphones, sales: TrendingUp, leads: UserPlus, booking: CalendarCheck };
+const channelChoices = [
+  { id: 'website', icon: Globe, title: 'Website widget', note: 'Ready to install after you publish.' },
+  { id: 'whatsapp', icon: Smartphone, title: 'WhatsApp', note: 'Preview only for now — connecting comes later.' },
+  { id: 'instagram', icon: Camera, title: 'Instagram', note: 'Preview only for now — connecting comes later.' },
+] as const;
+const card = (active: boolean) => `flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 text-left transition-colors ${active ? 'border-lavender-strong bg-lavender' : 'border-transparent bg-background hover:border-lavender'}`;
 
 export function CreateAgentWizard({ onCancel }: { onCancel: () => void }) {
   const [step, setStep] = useState(0);
@@ -52,49 +60,70 @@ export function CreateAgentWizard({ onCancel }: { onCancel: () => void }) {
     } catch (e) { toast.error(e instanceof Error ? e.message : 'The agent could not be created.'); setBusy(false); }
   };
 
+  const current = steps[step] ?? steps[0];
+  const chip = (active: boolean) => cn('grid size-9 shrink-0 place-items-center rounded-xl', active ? 'bg-card text-violet' : 'thumb-violet text-violet');
+
   return (
-    <section aria-label="Create agent" className="max-w-3xl rounded-lg bg-card p-5 sm:p-6">
-      <ol className="mb-6 flex flex-wrap gap-2 text-xs">
-        {steps.map((s, i) => <li key={s} aria-current={i === step ? 'step' : undefined} className={`rounded-full px-3 py-1 font-medium ${i === step ? 'bg-primary text-primary-foreground' : i < step ? 'bg-lavender text-violet' : 'bg-muted text-muted-foreground'}`}>{i + 1}. {s}</li>)}
-      </ol>
-
-      {step === 0 && (
-        <div className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Agent name"><Input autoFocus placeholder="e.g. Website helper" value={name} onChange={(e) => setName(e.target.value)} /></Field>
-            <Field label="Business name"><Input value={business} onChange={(e) => setBusiness(e.target.value)} /></Field>
-          </div>
-          <Field label="Website (optional)"><Input placeholder="https://" value={website} onChange={(e) => setWebsite(e.target.value)} /></Field>
-          <p className="text-xs font-medium">What should this agent do?</p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {agentTemplates.map((t) => <button key={t.id} type="button" aria-pressed={role === t.id} className={card(role === t.id)} onClick={() => { setRole(t.id); setAi({}); }}><span className="block text-sm font-semibold">{t.title}</span><span className="mt-1 block text-xs text-muted-foreground">{t.summary}</span></button>)}
-          </div>
-        </div>
-      )}
-      {step === 1 && (
-        <div className="space-y-4">
-          <Field label="What should the agent know about your business?" hint="Services, prices, opening hours, policies. You can add web pages and FAQs later in Train."><Textarea autoFocus rows={8} value={knowledge} onChange={(e) => setKnowledge(e.target.value)} /></Field>
-          <Field label="Team contact for handoff (optional)"><Input placeholder="support@your-business.com" value={contact} onChange={(e) => setContact(e.target.value)} /></Field>
-          <Button variant="secondary" disabled={busy || !knowledge.trim()} onClick={() => void draftWithAi()}><Sparkles />{busy ? 'Writing…' : 'Write greeting and instructions with AI'}</Button>
-        </div>
-      )}
-      {step === 2 && (
-        <div className="grid gap-3 sm:grid-cols-3">
-          {channelChoices.map((c) => <button key={c.id} type="button" aria-pressed={channel === c.id} className={card(channel === c.id)} onClick={() => setChannel(c.id)}><span className="block text-sm font-semibold">{c.title}</span><span className="mt-1 block text-xs text-muted-foreground">{c.note}</span></button>)}
-        </div>
-      )}
-      {step === 3 && (
-        <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[160px_minmax(0,1fr)]">
-          {[['Agent', name], ['Business', business], ['Role', template?.title ?? ''], ['Channel', channelChoices.find((c) => c.id === channel)?.title ?? ''], ['Welcome message', config.welcome], ['Instructions', config.instructions], ['Knowledge', knowledge.trim() ? `${knowledge.trim().length.toLocaleString()} characters` : 'None yet — add it in Train before publishing']].map(([k, v]) => (
-            <div key={k} className="contents"><dt className="text-xs font-medium text-muted-foreground">{k}</dt><dd className="whitespace-pre-wrap">{v}</dd></div>
+    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
+      <section aria-label="Create agent" className="card-surface soft-fields animate-in-up min-w-0 p-5 sm:p-6">
+        <ol className="mb-6 grid grid-cols-4 gap-2">
+          {steps.map((s, i) => (
+            <li key={s.title} aria-current={i === step ? 'step' : undefined} className="min-w-0">
+              <span className={cn('block h-1.5 rounded-full transition-colors', i <= step ? 'bg-primary' : 'bg-muted')} />
+              <span className={cn('mt-2 block truncate text-[11px] font-medium', i === step ? 'text-foreground' : 'text-muted-foreground')}>{i + 1}. {s.title}</span>
+            </li>
           ))}
-        </dl>
-      )}
+        </ol>
+        <h2 className="mb-4 text-base font-semibold tracking-tight">{current.heading}</h2>
 
-      <div className="mt-6 flex justify-between gap-2">
-        <Button variant="ghost" onClick={() => (step === 0 ? onCancel() : setStep(step - 1))}>{step === 0 ? 'Cancel' : 'Back'}</Button>
-        {step < 3 ? <Button disabled={!canNext} onClick={() => setStep(step + 1)}>Continue</Button> : <Button disabled={busy} onClick={() => void create()}>{busy ? 'Creating…' : 'Create draft agent'}</Button>}
-      </div>
-    </section>
+        {step === 0 && (
+          <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Agent name"><Input autoFocus placeholder="e.g. Website helper" value={name} onChange={(e) => setName(e.target.value)} /></Field>
+              <Field label="Business name"><Input value={business} onChange={(e) => setBusiness(e.target.value)} /></Field>
+            </div>
+            <Field label="Website (optional)"><Input placeholder="https://" value={website} onChange={(e) => setWebsite(e.target.value)} /></Field>
+            <p className="text-xs font-medium">What should this agent do?</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {agentTemplates.map((t) => {
+                const Icon = roleIcons[t.id] ?? Sparkles;
+                return <button key={t.id} type="button" aria-pressed={role === t.id} className={card(role === t.id)} onClick={() => { setRole(t.id); setAi({}); }}><span className={chip(role === t.id)}><Icon className="size-4" /></span><span className="min-w-0"><span className="block text-[13px] font-semibold">{t.title}</span><span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{t.summary}</span></span></button>;
+              })}
+            </div>
+          </div>
+        )}
+        {step === 1 && (
+          <div className="space-y-4">
+            <Field label="What should the agent know about your business?" hint="Services, prices, opening hours, policies. You can add web pages and FAQs later in Train."><Textarea autoFocus rows={8} value={knowledge} onChange={(e) => setKnowledge(e.target.value)} /></Field>
+            <Field label="Team contact for handoff (optional)"><Input placeholder="support@your-business.com" value={contact} onChange={(e) => setContact(e.target.value)} /></Field>
+            <Button variant="secondary" className="rounded-full bg-lavender text-violet hover:bg-lavender-strong/60" disabled={busy || !knowledge.trim()} onClick={() => void draftWithAi()}><Sparkles />{busy ? 'Writing…' : 'Write greeting and instructions with AI'}</Button>
+          </div>
+        )}
+        {step === 2 && (
+          <div className="grid gap-2 sm:grid-cols-3">
+            {channelChoices.map((c) => <button key={c.id} type="button" aria-pressed={channel === c.id} className={cn(card(channel === c.id), 'sm:flex-col')} onClick={() => setChannel(c.id)}><span className={chip(channel === c.id)}><c.icon className="size-4" /></span><span className="min-w-0"><span className="block text-[13px] font-semibold">{c.title}</span><span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{c.note}</span></span></button>)}
+          </div>
+        )}
+        {step === 3 && (
+          <dl className="divide-y divide-border rounded-2xl bg-background px-4 text-[13px]">
+            {[['Agent', name], ['Business', business], ['Role', template?.title ?? ''], ['Channel', channelChoices.find((c) => c.id === channel)?.title ?? ''], ['Welcome message', config.welcome], ['Instructions', config.instructions], ['Knowledge', knowledge.trim() ? `${knowledge.trim().length.toLocaleString()} characters` : 'None yet — add it in Train before publishing']].map(([k, v]) => (
+              <div key={k} className="grid gap-1 py-3 sm:grid-cols-[140px_minmax(0,1fr)] sm:gap-4"><dt className="text-xs font-medium text-muted-foreground">{k}</dt><dd className="whitespace-pre-wrap">{v}</dd></div>
+            ))}
+          </dl>
+        )}
+
+        <div className="mt-6 flex justify-between gap-2">
+          <Button variant="ghost" className="rounded-full" onClick={() => (step === 0 ? onCancel() : setStep(step - 1))}>{step === 0 ? 'Cancel' : 'Back'}</Button>
+          {step < 3 ? <Button className={cn(inkPill, 'px-5')} disabled={!canNext} onClick={() => setStep(step + 1)}>Continue</Button> : <Button className={cn(inkPill, 'px-5')} disabled={busy} onClick={() => void create()}>{busy ? 'Creating…' : 'Create draft agent'}</Button>}
+        </div>
+      </section>
+
+      <aside className="animate-in-up relative hidden overflow-hidden rounded-2xl bg-lavender p-5 lg:block" style={{ animationDelay: '80ms' }}>
+        <p className="text-[11px] font-medium text-violet">Step {step + 1} of {steps.length}</p>
+        <p className="mt-2 text-[13px] font-semibold leading-snug">{current.title}</p>
+        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{current.tip}</p>
+        <img src={mascot} alt="" width={816} height={816} className="animate-float pointer-events-none mx-auto mt-4 size-40" />
+      </aside>
+    </div>
   );
 }
