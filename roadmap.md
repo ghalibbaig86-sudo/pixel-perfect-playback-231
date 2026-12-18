@@ -3,7 +3,8 @@
 - [ ] AI model picker with fallback order in the builder.
 - [ ] PDF knowledge import and business-hours greeting.
 - [ ] Google Sheets, Gmail and Google Calendar connections per business (needs Google sign-in setup by the owner).
-- [ ] WhatsApp, Instagram, Messenger, Telegram channels and human takeover of live chats (needs provider setup).
+- [ ] WhatsApp first: real saved messages in the unified inbox (awaiting choice: one-business pilot or custom per-business setup, then provider authorization).
+- [ ] Instagram, Messenger, Telegram channels and human takeover of live chats (needs provider setup).
 - [ ] Voice conversations.
 - [x] Clean sidebar scrolling at short screen heights.
 - [x] Messages inbox with saved website conversations, customer details and channel filters.
